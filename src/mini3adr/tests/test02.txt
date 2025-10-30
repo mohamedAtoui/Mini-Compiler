@@ -1,0 +1,6 @@
+int count;
+count = 100;
+
+while (count > 0) {
+    count = count - 1;
+}

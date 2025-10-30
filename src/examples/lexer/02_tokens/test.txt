@@ -1,0 +1,13 @@
+int x;
+x = 10 + 5;
+
+if (x > 10) {
+    x = x - 1;
+}
+
+while (x >= 0) {
+    x = x / 2;
+}
+
+int count;
+count = 100;
