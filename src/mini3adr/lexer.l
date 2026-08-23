@@ -33,7 +33,7 @@ whitespace [ \t]+
 
 %%
 
-/* TODO: Add rules for all mini3adr tokens */
+    /* TODO: Add rules for all mini3adr tokens */
 
     /* Keywords - add all keywords your language needs */
 "int"      { print_token("INT", yytext); }
