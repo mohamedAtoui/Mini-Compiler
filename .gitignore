@@ -1,0 +1,7 @@
+# flex output and compiled binaries
+lex.yy.c
+*.o
+src/mini3adr/lexer
+src/examples/lexer/*/lexer
+src/examples/lexer/*/simple
+src/examples/lexer/*/tokens
