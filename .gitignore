@@ -5,3 +5,9 @@ src/mini3adr/lexer
 src/examples/lexer/*/lexer
 src/examples/lexer/*/simple
 src/examples/lexer/*/tokens
+
+# Generated parser and compiler
+parser.tab.c
+parser.tab.h
+src/mini3adr/mini3adr
+__pycache__/
