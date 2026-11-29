@@ -1,0 +1,9 @@
+KEYWORD	int
+ID	x
+SYMBOL	;
+ID	x
+SYMBOL	=
+NUM	10
+SYMBOL	+
+NUM	5
+SYMBOL	;
