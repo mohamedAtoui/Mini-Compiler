@@ -1,106 +1,49 @@
 # Mini-Compiler
 
-A compiler front end for **mini3adr**, a small C-like language, written from
-scratch with `flex` — no parser generator libraries, no framework. Built while
-working through a compilers course, one phase at a time.
+A small C-like language compiler for learning how tokens become an AST and then
+three-address code. Written in C, with Flex for lexing and Bison for parsing.
 
-**Where it is right now: the lexical analyser works. The parser is the next
-phase and is not written yet.** So this repository tokenises mini3adr; it does
-not yet build a syntax tree or emit three-address code.
+## Build and try
 
-## What it recognises
+Install a C compiler, Flex, Bison and Python 3 (`apt install build-essential flex
+bison` on Ubuntu; the macOS developer tools include them).
 
-| Category | Tokens |
-|---|---|
-| Keywords | `int`, `if`, `while` |
-| Identifiers | `{letter}({letter}\|{digit})*` |
-| Numbers | `{digit}+` |
-| Assignment / arithmetic | `=`, `+`, `-` |
-| Relational | `<`, `>`, `<=`, `>=`, `==`, `!=` |
-| Punctuation | `;`, `(`, `)`, `{`, `}` |
-
-Unrecognised characters are reported with their line number rather than silently
-skipped.
-
-## An example, input and output
-
-`src/mini3adr/tests/test02.txt`:
-
-```c
-int count;
-count = 100;
-
-while (count > 0) {
-    count = count - 1;
-}
-```
-
-`./lexer tests/test02.txt`:
-
-```
-Mini3ADR Lexer
-==============
-
-Line   1: INT             int
-Line   1: ID              count
-Line   1: SEMICOLON       ;
-Line   2: ID              count
-Line   2: ASSIGN          =
-Line   2: NUM             100
-Line   2: SEMICOLON       ;
-Line   4: WHILE           while
-Line   4: LPAREN          (
-Line   4: ID              count
-Line   4: GT              >
-Line   4: NUM             0
-Line   4: RPAREN          )
-Line   4: LBRACE          {
-Line   5: ID              count
-Line   5: ASSIGN          =
-Line   5: ID              count
-Line   5: MINUS           -
-Line   5: NUM             1
-Line   5: SEMICOLON       ;
-Line   6: RBRACE          }
-
-==============
-Total: 21 tokens, 6 lines
-```
-
-## Build and run
-
-Needs `flex` and a C compiler (`apt install flex` / `brew install flex`).
-
-```bash
+```sh
 cd src/mini3adr
-make          # flex lexer.l -> lex.yy.c -> ./lexer
-make test     # runs both programs in tests/
+make
+printf 'int x; x = 2 + 3 * 4; print(x);' | ./mini3adr
+make test
 ```
 
-On macOS you may need to drop `-ll` from the link line in the `Makefile`.
+Output:
 
-## Repository layout
-
-```
-src/mini3adr/            the mini3adr lexer — the main project
-  lexer.l                token rules
-  tests/                 example programs
-src/examples/lexer/      three worked examples, each independently buildable
-  01_hello/              minimal flex program
-  02_tokens/             token classification with an enum + printer
-  03_symtab/             adds a hash-table symbol table (101 buckets,
-                         collision chaining, first/last line tracking)
-docs/                    weekly notes and textbook chapter maps
+```text
+x = 0
+%t1 = 3 * 4
+%t2 = 2 + %t1
+x = %t2
+print x
 ```
 
-Each example directory has its own `Makefile` and `README.md`; `cd` into one and
-run `make test`.
+Use `./mini3adr file.txt` to compile a file, or `./mini3adr --tokens file.txt`
+to inspect tokens. Errors include line numbers, return a failing exit code and
+produce no partial intermediate code.
 
-## Roadmap
+## Language
 
-- [x] Lexical analysis — keywords, identifiers, numbers, operators, punctuation
-- [x] Symbol table (built in `examples/03_symtab`, not yet wired into `mini3adr`)
-- [ ] Wire the symbol table into the mini3adr lexer
-- [ ] Remaining operators and keywords (`*`, `/`, `%`, `else`, `return`)
-- [ ] Grammar and parser
-- [ ] Three-address code generation — the "3adr" the language is named for
+Integer declarations, assignment, arithmetic (`+ - * /`), comparisons,
+`print`, `if/else`, `while` and `//` comments. Variables must be declared at the
+top level before use. There is one global symbol table; declarations initialize
+to zero. No functions, types beyond integers, optimizer or machine-code backend.
+The [language specification](docs/mini3adr_spec.md) defines the grammar and IR.
+
+## Follow the stages
+
+- `lexer.l`: token rules; `--tokens` exposes the stream.
+- `parser.y`: precedence and AST construction.
+- `ast.c`: symbol checking and intermediate-code generation.
+- `tests/`: expected token fixtures, syntax/semantic errors and IR execution checks.
+
+These files live in `src/mini3adr/`. Earlier standalone lexer/symbol-table lessons
+are in `src/examples/lexer/`. Historical course notes and PDFs are in `docs/`;
+the current executable behavior is defined by the specification and tests.
